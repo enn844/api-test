@@ -1,0 +1,32 @@
+#这份配置里 cases 列表下有三个 - name: 块，对应三条独立用例：
+#登录拿 token（POST，需要提取变量）
+#带 token 访问 受保护接口profile（GET，依赖上一条的 token，无提取）
+#健康检查（GET，无提取，还故意配了个会失败的断言演示用）
+# 演示「接口之间存在依赖」的标准解法：extract + ${变量} 占位。
+
+cases:
+  - name: "登录获取 token"
+    method: POST
+    url: "http://127.0.0.1:8765/login"
+    json:
+      username: demo
+      password: demo123
+    expect_status: 200
+    expect_json_contains:
+      authenticated: true
+    extract:
+      token: "$.token"
+
+  - name: "携带 token 访问个人信息"
+    method: GET
+    url: "http://127.0.0.1:8765/profile?token=${token}"
+    expect_status: 200
+    expect_json_contains:
+      ok: true
+
+  - name: "健康检查（演示失败断言）"
+    method: GET
+    url: "http://127.0.0.1:8765/health"
+    expect_status: 200
+    expect_json_contains:
+      status: "ok"
