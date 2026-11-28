@@ -54,7 +54,7 @@ def test_connection_error_returns_failed_result():
     session = FakeSession(exc=requests.ConnectionError("boom"))
     result, extracted = check_one(_case(), session=session)
     assert result.passed is False
-    assert "请求异常" in result.error
+    assert "boom" in result.error
     assert extracted == {}
 
 
